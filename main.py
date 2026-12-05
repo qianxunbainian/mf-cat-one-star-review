@@ -20,7 +20,12 @@ REVIEW = (
 
 def main() -> None:
     output_path = Path(os.environ.get("ENTRY_OUTPUT_PATH", "/output/entry.txt"))
-    output_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+    except PermissionError:
+        # Local dry run as an unprivileged user: fall back to ./output.
+        output_path = Path("output/entry.txt")
+        output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(REVIEW, encoding="utf-8")
 
 
